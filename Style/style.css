@@ -1,0 +1,39 @@
+body {
+            background-color: #f5f7f5;
+        }
+
+        /* Desktop (lg and up): fixed-width sidebar on the right, stays in view */
+        @media (min-width: 992px) {
+            .sidebar-wrap {
+                width: 280px;
+                flex-shrink: 0;
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                border-left: 1px solid var(--bs-border-color);
+                background-color: var(--bs-tertiary-bg);
+            }
+
+            .sidebar-wrap .offcanvas-body {
+                overflow-y: auto;
+            }
+        }
+
+        /* Mobile/tablet: sidebar becomes a slide-in panel, so make it a sensible width */
+        @media (max-width: 991.98px) {
+            #sidebar {
+                --bs-offcanvas-width: min(280px, 85vw);
+            }
+
+            #sidebar .offcanvas-body {
+                background-color: var(--bs-tertiary-bg);
+            }
+        }
+
+        .card {
+            border: 0;
+            border-radius: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+        }

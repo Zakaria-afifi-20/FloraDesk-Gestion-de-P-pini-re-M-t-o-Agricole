@@ -1,22 +1,22 @@
 const url = 'Js/Data.json'
 
+let data = []
+let planttarget = null
 
 async function getdata() {
-    const resp = await axios.get(url)
-    const datattable = resp.data.plants
-    const data  = [...datattable] 
-    console.log(datattable)
+    const resp = await fetch(url)
+    if (!resp.ok) throw new Error(`Erreur HTTP : ${resp.status}`)
+
+    const json = await resp.json()
+    const datattable = json.plants
+    data = [...datattable]
 
     stock(data)
     reference(data)
     total(data)
     affichage(data)
-    categoryfiltre(data)
-    filtragetri(data)
-    return data;
-
+    return data
 }
-
 
 
 const stock = (data) => {
@@ -87,14 +87,19 @@ const createcarte = (plant) => {
     quantity.className = "card-subtitle mb-2 text-body-secondary"
     quantity.textContent = `Quantite : ${plant.quantity}`
 
+    
     const price = document.createElement('p')
     price.className = "card-subtitle mb-2 text-body-secondary"
     price.textContent = `Prix : ${plant.price}`
+    
+    const badge = document.createElement('span')
+    badge.className = "badge bg-danger mb-2"
+    badge.textContent = "Stock critique"
 
     const editbtn = document.createElement('a')
     editbtn.className = "btn btn-info btnedit"
     editbtn.setAttribute("data-bs-target", "#modifiermodal")
-     editbtn.setAttribute("data-bs-toggle", "modal")
+    editbtn.setAttribute("data-bs-toggle", "modal")
     editbtn.dataset.id = `${plant.id}`
 
     const editicon = document.createElement('i')
@@ -110,6 +115,10 @@ const createcarte = (plant) => {
     editbtn.appendChild(editicon)
     deletebtn.appendChild(deleteicon)
 
+    if (plant.quantity <= 5) {
+        divbody.append(badge)
+    }
+
     divbody.append(name, scientificName, category, exposition, quantity, price, editbtn, deletebtn)
     divimg.appendChild(img)
     divcarte.append(divimg, divbody)
@@ -118,93 +127,129 @@ const createcarte = (plant) => {
 
 }
 
-container.addEventListener("click", async (e) => {
-    const data = await getdata()
-    const idtarget = e.target.closest("[data-id]").dataset.id
-    if (e.target.classList.contains("btndelete")) {
-        console.log(idtarget);
-        const plantindex = data.findIndex(plant => plant.id == idtarget)
-        console.log(plantindex);
-        data.splice(plantindex, 1)
-        refresh()
-        
-    }
-    if (e.target.classList.contains("btnedit")) {
+container.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-id]")
+    if (!target) return
+    const idtarget = target.dataset.id
 
-        //    remplireform(idtarget,data)
+
+    if (target.classList.contains("btndelete")) {
+        const plantindex = data.findIndex(plant => plant.id == idtarget)
+        if (plantindex === -1) return
+        const ok = confirm("supprimer cette plant ?")
+        if (!ok) return
+        data.splice(plantindex, 1)
+
+        stock(data)
+        reference(data)
+        total(data)
+        recherche(data)
+    }
+
+    if (target.classList.contains("btnedit")) {
+        planttarget = idtarget
+        remplireform(planttarget, data)
     }
 })
-
 const remplireform = (id, data) => {
     const modifierform = document.forms["modifierform"]
     const plant = data.find(plant => plant.id == id)
+    if (!plant) return
 
-    //   modifierform.nommodifier.value = plant.name
-    //   modifierform.scientificNamemodifier.value = plant.scientificName
-    //   modifierform.plantmodifier.value = plant.category
-    //   modifierform.expositionmodifier.value = plant.exposition
-    //   modifierform.wateringmodifier.value = plant.watering
-    //   modifierform.quantitymodifier.value = plant.quantity
-    //   modifierform.pricemodifier.value = plant.price
-    modifierform.nommodifier.value = 12
+    modifierform.nommodifier.value = plant.name
+    modifierform.scientificNamemodifier.value = plant.scientificName
+    modifierform.plantmodifier.value = plant.category
+    modifierform.expositionmodifier.value = plant.exposition
+    modifierform.wateringmodifier.value = plant.watering
+    modifierform.quantitymodifier.value = plant.quantity
+    modifierform.pricemodifier.value = plant.price
+
 }
 
-const refresh = async () => {
+const btnmodifier = document.getElementById('btnmodifier')
+const fermermodifier = document.getElementById('fermermodifier')
+btnmodifier.addEventListener("click", () => {
     try {
-        const resp = await axios.get(url)
-        const data = resp.data.plants
-        container.innerHTML = ""
-        affichage(data)
+        const modifierform = document.forms["modifierform"]
+        const plant = data.find(p => p.id == planttarget)
+        if (!plant) return
+
+        plant.name = modifierform.nommodifier.value
+        plant.scientificName = modifierform.scientificNamemodifier.value
+        plant.category = modifierform.plantmodifier.value
+        plant.exposition = modifierform.expositionmodifier.value
+        plant.watering = modifierform.wateringmodifier.value
+        plant.quantity = Number(modifierform.quantitymodifier.value)
+        plant.price = Number(modifierform.pricemodifier.value)
+
+        fermermodifier.click()
+        alert('modifier avec succes')
+
+        stock(data)
+        reference(data)
+        total(data)
+        recherche(data)
     } catch (error) {
         alert(error)
     }
+
+})
+const afficherVide = (message) => {
+    container.innerHTML = `
+        <div class="col-12 text-center text-body-secondary py-5">
+            <h5>${message}</h5>
+        </div>
+    `
 }
 
 const categoryfiltre = (data) => {
-    const category = document.getElementById('category')
-    const categoryvalue = category.value
+    const categoryvalue = document.getElementById('category').value
     const plantcategory = data.filter(plant => plant.category == categoryvalue)
-    if (categoryvalue === "tout") {
-        container.innerHTML = ""
-        affichage(data)
-    }
-    else if (plantcategory.length > 0) {
-        container.innerHTML = ""
-        affichage(plantcategory)
-    }
-    else {
-        container.innerHTML = ""
-        container.textContent = "aucun plants"
-    }
 
+    if (categoryvalue === "tout") {
+        affichage(data)
+    } else if (plantcategory.length > 0) {
+        affichage(plantcategory)
+    } else {
+       afficherVide("aucun plants")
+    }
 }
 const category = document.getElementById('category')
-category.addEventListener("change", async () => {
-
-    const data = await getdata()
+category.addEventListener("change", () => {
     categoryfiltre(data)
 
 })
 
-const filtragetri = (data) => {
-    const filtrage = document.getElementById('filtrage')
-    const trivalue = filtrage.value
 
-    if (trivalue == "alphabet") {
-       data.sort((a,b)=> a.price - b.price)
+const filtragetri = (data) => {
+    const trivalue = document.getElementById('filtrage').value
+    const plants = [...data]
+
+    if (trivalue == "") {
         affichage(data)
+        return
+    }
+    if (trivalue == "nom-asc") {
+        plants.sort((a, b) => a.name.localeCompare(b.name))
+    }
+    if (trivalue == "nom-desc") {
+        plants.sort((a, b) => b.name.localeCompare(a.name))
+    }
+    if (trivalue == "prix-asc") {
+        plants.sort((a, b) => a.price - b.price)
+    }
+    if (trivalue == "prix-desc") {
+        plants.sort((a, b) => b.price - a.price)
     }
     if (trivalue == "stock") {
-
+        plants.sort((a, b) => b.quantity - a.quantity)
     }
-    if (trivalue == "croissant") {
 
-    }
+    affichage(plants)
 }
 
 const filtrage = document.getElementById('filtrage')
-filtrage.addEventListener("change", async () => {
-    const data = await getdata()
+filtrage.addEventListener("change", () => {
     filtragetri(data)
 })
 
@@ -212,18 +257,20 @@ filtrage.addEventListener("change", async () => {
 
 const recherche = (data) => {
     const recherinput = document.getElementById('recherinput')
-    const rechervalue = recherinput.value
-    const plants = data.filter(plant => plant.name.includes(rechervalue))
-    affichage(plants)
+    const rechervalue = recherinput.value.trim().toLowerCase()
+    const plants = data.filter(plant => plant.name.toLowerCase().includes(rechervalue))
+    if (plants.length > 0) {
+        affichage(plants)
+    } else {
+        afficherVide("aucun plants")
+    }
 }
 
 const rechercheinput = document.getElementById('recherinput')
-console.log();
 
-// rechercheinput.addEventListener("input", async () => {
-//     const data = await getdata()
-//     recherche(data)
-// })
+rechercheinput.addEventListener("input", () => {
+    recherche(data)
+})
 
 
 let idplants = 121
@@ -260,20 +307,21 @@ const ajouter = (data) => {
 }
 
 const btnajouter = document.getElementById('btnajouter')
-const fermerajout = document.getElementById('fermerajout')
+const fermerajout = document.getElementById('fermerajouter')
 
-btnajouter.addEventListener("click", async () => {
+btnajouter.addEventListener("click", () => {
     try {
-        const data = await getdata()
         ajouter(data)
         form.reset()
         fermerajout.click()
         alert('ajouter avec succes')
-        container.innerHTML = ""
-        affichage(data)
 
+        stock(data)
+        reference(data)
+        total(data)
+        affichage(data)
     } catch (error) {
         alert(error)
     }
-
 })
+await getdata()

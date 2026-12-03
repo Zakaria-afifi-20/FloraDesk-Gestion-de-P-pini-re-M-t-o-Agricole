@@ -35,56 +35,34 @@
         <main class="flex-grow-1 p-3 p-md-4" style="min-width: 0;">
             <h2 class="mb-4">Dashboard</h2>
 
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 g-md-4">
-
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 g-md-3">
                 <div class="col">
                     <div class="card h-100">
                         <div class="card-body">
-                            <h4 class="card-title">Nombre total de références </h4>
-                            <p class="card-text"><b id="reference"></b></p>
+                            <h5 class="card-title">Nombre total de références </h5>
+                            <p class="card-text fs-2"><b id="reference"></b></p>
                         </div>
                     </div>
                 </div>
-
                 <div class="col">
                     <div class="card h-100">
                         <div class="card-body">
-                            <h4 class="card-title">Quantité globale d'unités en stock </h4>
-                            <p class="card-text"><strong><b id="stock"></b></strong></p>
+                            <h5 class="card-title">Quantité globale d'unités en stock </h5>
+                            <p class="card-text fs-2"><b id="stock"></b></p>
                         </div>
                     </div>
                 </div>
-
                 <div class="col">
                     <div class="card h-100">
                         <div class="card-body">
-                            <h4 class="card-title">Total</h4>
-                            <p class="card-text"><b id="total"></b></p>
+                            <h5 class="card-title">Total</h5>
+                            <p class="card-text fs-2"><b id="total"></b></p>
                         </div>
                     </div>
                 </div>
-
-
-            </div>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-1 g-3 g-md-4 m-1">
-                <div class="col">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h4 class="card-title">Meteo</h4>
-                            <div class="input-group mb-3">
-                                <input class="form-control" type="search" placeholder="Search" aria-label="Search  id="
-                                    villename" />
-                                <a class="input-group-text" for="inputGroupSelect01" id="searchvillebtn"><i
-                                        class="fa-solid fa-magnifying-glass"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
             <hr>
             <form class="hstack gap-2" role="search">
-
                 <div class="input-group mb-3">
                     <select class="form-select" aria-label="Default select example" id="category">
                         <option value="tout">Tout</option>
@@ -93,7 +71,6 @@
                         <option value="Arbre fruitier">Arbre fruitier</option>
                         <option value="Plante ornementale">Plante ornementale</option>
                         <option value="Succulente">Succulente</option>
-
                     </select>
                 </div>
                 <div class="input-group mb-3">
@@ -113,8 +90,6 @@
                 </div>
             </form>
 
-
-            <!-- Modal -->
             <div class="modal fade" id="ajoutermodal" tabindex="-1" aria-labelledby="exampleModalLabel"
                 aria-hidden="true">
                 <div class="modal-dialog">
@@ -167,40 +142,10 @@
                     </div>
                 </div>
             </div>
-
-
-
             <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 g-md-4" id="container">
 
-
-                <!-- <div class="col">
-                    <div class="card h-100">
-                        <div class="ratio ratio-4x3"">
-                            <img src="
-                            https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=600&q=80"
-                            class="card-img-top object-fit-cover" alt="...">
-                        </div>
-                        <div class="card-body">
-                            <h4 class="card-title">Menthe Verte</h4>
-                            <p class="card-subtitle mb-2 text-body-secondary">ScientificName : Monstera deliciosa</p>
-                            <p class="card-subtitle mb-2 text-body-secondary">Category : Aromatique</p>
-                            <p class="card-subtitle mb-2 text-body-secondary">Exposition : Lumière indirecte </p>
-                            <p class="card-subtitle mb-2 text-body-secondary">Quantity : 120 </p>
-                            <p class="card-subtitle mb-2 text-body-secondary">Price : 15Dh </p>
-                            <a href="#" class="btn btn-primary"><i class="fa-solid fa-pen"></i></a>
-                            <a href="#" class="btn btn-danger "><i class="fa-solid fa-trash"></i></a>
-                        </div>
-                    </div>
-                </div> -->
-
-
-
-
-
             </div>
-
         </main>
-
         <div class="sidebar-wrap" id="sidediv">
             <div class="offcanvas-lg offcanvas-end" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
 
@@ -234,13 +179,37 @@
                         </li>
                     </ul>
                     <hr>
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h4 class="card-title">Meteo</h4>
+                            <select class="form-select" aria-label="Default select example" id="villename">
+                                <option value="">Choisie Ville </option>
+                                <option value="casablanca">Casablanca</option>
+                                <option value="tanger">Tanger</option>
+                                <option value="fes">Fes</option>
+                                <option value="rabat">Rabat</option>
+                                <option value="marrakech">Marrakech</option>
+                                <option value="agadir">Agadir</option>
+                                <option value="youssoufia">Youssoufia</option>
+                            </select>
+                        </div>
+                        <div id="loader" class="text-center d-none">
+                            <div class="spinner-border spinner-border-sm"></div>
+                        </div>
+                        <div id="resultmeteo">
+                            <div class="card-body">
+                                <h5 class="card-title">Température : <b id="temperatur"></b> </h5>
+                                <p class="card-subtitle">Vitesse du vent : <b id="vent"></b></p>
+                                <p class="card-subtitle">Précipitations : <b id="preci"></b></p>
+
+                            </div>
+
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-
-
-        <!-- Modal -->
         <div class="modal fade" id="modifiermodal" tabindex="-1" aria-labelledby="modifierModalLabel"
             aria-hidden="true">
             <div class="modal-dialog">

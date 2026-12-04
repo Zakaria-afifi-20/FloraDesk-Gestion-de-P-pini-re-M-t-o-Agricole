@@ -87,11 +87,11 @@ const createcarte = (plant) => {
     quantity.className = "card-subtitle mb-2 text-body-secondary"
     quantity.textContent = `Quantite : ${plant.quantity}`
 
-    
+
     const price = document.createElement('p')
     price.className = "card-subtitle mb-2 text-body-secondary"
     price.textContent = `Prix : ${plant.price}`
-    
+
     const badge = document.createElement('span')
     badge.className = "badge bg-danger mb-2"
     badge.textContent = "Stock critique"
@@ -168,12 +168,21 @@ const remplireform = (id, data) => {
 
 const btnmodifier = document.getElementById('btnmodifier')
 const fermermodifier = document.getElementById('fermermodifier')
+const verifier = /^.[a-zA-Z ]{6,}$/;
 btnmodifier.addEventListener("click", () => {
-    try {
-        const modifierform = document.forms["modifierform"]
-        const plant = data.find(p => p.id == planttarget)
-        if (!plant) return
 
+
+    const modifierform = document.forms["modifierform"]
+    const plant = data.find(p => p.id == planttarget)
+    if (!plant) return
+
+    if (Number(modifierform.quantitymodifier.value) <= 0) {
+        alert(" Quantity doit etre more than 0")
+    }
+    if (Number(modifierform.pricemodifier.value) <= 0) {
+        alert(" Price doit etre more than 0")
+    }
+    else {
         plant.name = modifierform.nommodifier.value
         plant.scientificName = modifierform.scientificNamemodifier.value
         plant.category = modifierform.plantmodifier.value
@@ -189,9 +198,8 @@ btnmodifier.addEventListener("click", () => {
         reference(data)
         total(data)
         recherche(data)
-    } catch (error) {
-        alert(error)
     }
+
 
 })
 const afficherVide = (message) => {
@@ -211,7 +219,7 @@ const categoryfiltre = (data) => {
     } else if (plantcategory.length > 0) {
         affichage(plantcategory)
     } else {
-       afficherVide("aucun plants")
+        afficherVide("aucun plants")
     }
 }
 const category = document.getElementById('category')
@@ -279,6 +287,8 @@ const createId = () => {
     idplants++
     return idplant
 }
+
+const verifiee = 0;
 const form = document.forms['ajouterform']
 const ajouter = (data) => {
     const img = "https://images.unsplash.com/photo-1591989331039-f645c3d7888c?auto=format&fit=crop&w=600&q=80"
@@ -291,17 +301,41 @@ const ajouter = (data) => {
     const quantity = Number(form.quantityinput.value)
     const price = Number(form.priceinput.value)
 
-    data.push({
-        id: id,
-        name: name,
-        scientificName: scientificName,
-        category: category,
-        exposition: exposition,
-        watering: watering,
-        quantity: quantity,
-        price: price,
-        image: img
-    })
+    if (!verifier.test(name)) {
+        alert("Nom incorect")
+    }else
+    if (!verifier.test(scientificName)) {
+        alert("SientificName incorect")
+    }else
+    if (!verifier.test(exposition)) {
+        alert("Exposition incorect")
+    }else
+    if (!verifier.test(watering)) {
+        alert("Watering incorect")
+    }else
+    if (quantity <= 0) {
+        alert(" Quantity doit etre more than 0")
+    }else
+    if (price <= 0) {
+        alert(" Price doit etre more than 0")
+    }
+    else {
+        data.unshift({
+            id: id,
+            name: name,
+            scientificName: scientificName,
+            category: category,
+            exposition: exposition,
+            watering: watering,
+            quantity: quantity,
+            price: price,
+            image: img
+        })
+
+        alert('ajouter avec succes')
+        fermerajout.click()
+        form.reset()
+    }
 
 
 }
@@ -312,10 +346,6 @@ const fermerajout = document.getElementById('fermerajouter')
 btnajouter.addEventListener("click", () => {
     try {
         ajouter(data)
-        form.reset()
-        fermerajout.click()
-        alert('ajouter avec succes')
-
         stock(data)
         reference(data)
         total(data)
